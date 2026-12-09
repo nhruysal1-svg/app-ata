@@ -91,17 +91,17 @@ export default function App() {
     }
   }
 
-  function insertSmiley() {
+  function insertEmoji(emoji: string) {
     const input = messageInput.current;
     if (!input) return;
 
     const start = input.selectionStart ?? draft.length;
     const end = input.selectionEnd ?? start;
-    const nextDraft = `${draft.slice(0, start)}😄${draft.slice(end)}`;
+    const nextDraft = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
     setDraft(nextDraft);
     requestAnimationFrame(() => {
       input.focus();
-      input.setSelectionRange(start + 2, start + 2);
+      input.setSelectionRange(start + emoji.length, start + emoji.length);
     });
   }
 
@@ -158,8 +158,11 @@ export default function App() {
           onChange={(e) => setDraft(e.target.value)}
           placeholder={`Message #${channel}`}
         />
-        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
+        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={() => insertEmoji("😄")}>
           😄
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert ✌️" onClick={() => insertEmoji("✌️")}>
+          ✌️
         </button>
         <button type="submit">Send</button>
       </form>

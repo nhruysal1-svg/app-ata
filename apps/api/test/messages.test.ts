@@ -47,6 +47,20 @@ describe("POST /channels/:id/messages", () => {
     expect(await store.list()).toHaveLength(0);
   });
 
+  it("accepts the peace emoji in normal message text", async () => {
+    const { app, store } = await setup();
+    const res = await app.inject({
+      method: "POST",
+      url: "/channels/general/messages",
+      headers: { "x-dev-user": "octocat" },
+      payload: { text: "See you there ✌️" },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(await store.list()).toMatchObject([
+      { payload: { text: "See you there ✌️" } },
+    ]);
+  });
+
   it("returns 404 for unknown channels", async () => {
     const { app } = await setup();
     const res = await app.inject({
