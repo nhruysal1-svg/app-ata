@@ -112,8 +112,9 @@ export default function App() {
     localStorage.setItem("devUser", user.trim());
     setLoggedIn(true);
   }
-  const tooLong = draft.length > MAX_LENGTH;
-  const showCounter = draft.length >= COUNTER_FROM;
+    const draftLength = draft.trim().length;
+  const tooLong = draftLength > MAX_LENGTH;
+  const showCounter = draftLength >= COUNTER_FROM;
   if (!loggedIn) {
     return (
       <main className="login">
@@ -162,18 +163,19 @@ export default function App() {
         />
         <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={() => insertEmoji("😄")}>
           😄
+        </button> 
+         <button type="button" className="emoji-button" aria-label="Insert ✌️" onClick={() => insertEmoji("✌️")}>
+          ✌️
         </button>
                 {showCounter && (
           <span className={tooLong ? "counter over" : "counter"} aria-live="polite">
-            {draft.length} / {MAX_LENGTH}
+            {draftLength} / {MAX_LENGTH}
           </span>
         )}
         <button type="submit" disabled={tooLong}>
           Send
         </button>
-        <button type="button" className="emoji-button" aria-label="Insert ✌️" onClick={() => insertEmoji("✌️")}>
-          ✌️
-        </button>
+       
       </form>
       
     </main>
