@@ -64,6 +64,7 @@ button {
 
 .messages { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 0 12px; }
 .messages li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.messages .empty-state { padding: 24px 12px; color: var(--muted); text-align: center; }
 
 .composer {
   display: flex;

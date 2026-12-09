@@ -21,6 +21,7 @@ export default function App() {
   const [channels, setChannels] = useState<Channel[]>([]);
   const [channel, setChannel] = useState("general");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [loadedChannel, setLoadedChannel] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
@@ -40,12 +41,27 @@ export default function App() {
 
   useEffect(() => {
     if (!socket) return;
+    let active = true;
+    setMessages([]);
+    setLoadedChannel(null);
     getMessages(channel)
-      .then(setMessages)
-      .catch(() => setError("Cannot load messages"));
+      .then((loadedMessages) => {
+        if (!active) return;
+        setMessages((currentMessages) => {
+          const loadedIds = new Set(loadedMessages.map((message) => message.messageId));
+          return [
+            ...loadedMessages,
+            ...currentMessages.filter((message) => !loadedIds.has(message.messageId)),
+          ];
+        });
+        setLoadedChannel(channel);
+      })
+      .catch(() => {
+        if (active) setError("Cannot load messages");
+      });
     socket.emit("join", channel);
     const onEvent = (event: MessagePostedEvent) => {
-      if (event.type !== "message.posted" || event.payload.channelId !== channel) return;
+      if (!active || event.type !== "message.posted" || event.payload.channelId !== channel) return;
       setMessages((prev) =>
         prev.some((m) => m.messageId === event.payload.messageId)
           ? prev
@@ -54,6 +70,7 @@ export default function App() {
     };
     socket.on("event", onEvent);
     return () => {
+      active = false;
       socket.emit("leave", channel);
       socket.off("event", onEvent);
     };
@@ -75,17 +92,17 @@ export default function App() {
     }
   }
 
-  function insertSmiley() {
+  function insertEmoji(emoji: string) {
     const input = messageInput.current;
     if (!input) return;
 
     const start = input.selectionStart ?? draft.length;
     const end = input.selectionEnd ?? start;
-    const nextDraft = `${draft.slice(0, start)}😄${draft.slice(end)}`;
+    const nextDraft = `${draft.slice(0, start)}${emoji}${draft.slice(end)}`;
     setDraft(nextDraft);
     requestAnimationFrame(() => {
       input.focus();
-      input.setSelectionRange(start + 2, start + 2);
+      input.setSelectionRange(start + emoji.length, start + emoji.length);
     });
   }
 
@@ -125,6 +142,9 @@ export default function App() {
         </p>
       )}
       <ul className="messages">
+        {loadedChannel === channel && messages.length === 0 && (
+          <li className="empty-state">No messages yet. Say hi 👋</li>
+        )}
         {messages.map((m) => (
           <li key={m.messageId}>
             <b>{m.author}</b>
@@ -140,7 +160,7 @@ export default function App() {
           onChange={(e) => setDraft(e.target.value)}
           placeholder={`Message #${channel}`}
         />
-        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
+        <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={() => insertEmoji("😄")}>
           😄
         </button>
                 {showCounter && (
@@ -150,6 +170,9 @@ export default function App() {
         )}
         <button type="submit" disabled={tooLong}>
           Send
+        </button>
+        <button type="button" className="emoji-button" aria-label="Insert ✌️" onClick={() => insertEmoji("✌️")}>
+          ✌️
         </button>
       </form>
       
