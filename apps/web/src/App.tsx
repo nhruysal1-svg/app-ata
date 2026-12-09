@@ -9,7 +9,8 @@ import {
   type Message,
   type MessagePostedEvent,
 } from "./api";
-
+const MAX_LENGTH = 4000;
+const COUNTER_FROM = 3500;
 /**
  * Skeleton screen: pick a channel, read messages, post one, see others' messages live.
  * Works on laptops and phones; installable as a PWA when served over HTTPS (or localhost).
@@ -65,7 +66,7 @@ export default function App() {
   async function send(e: FormEvent) {
     e.preventDefault();
     const text = draft.trim();
-    if (!text) return;
+        if (!text || text.length > MAX_LENGTH) return;
     setDraft("");
     try {
       await postMessage(channel, text, user);
@@ -94,7 +95,8 @@ export default function App() {
     localStorage.setItem("devUser", user.trim());
     setLoggedIn(true);
   }
-
+  const tooLong = draft.length > MAX_LENGTH;
+  const showCounter = draft.length >= COUNTER_FROM;
   if (!loggedIn) {
     return (
       <main className="login">
@@ -141,8 +143,16 @@ export default function App() {
         <button type="button" className="emoji-button" aria-label="Insert 😄" onClick={insertSmiley}>
           😄
         </button>
-        <button type="submit">Send</button>
+                {showCounter && (
+          <span className={tooLong ? "counter over" : "counter"} aria-live="polite">
+            {draft.length} / {MAX_LENGTH}
+          </span>
+        )}
+        <button type="submit" disabled={tooLong}>
+          Send
+        </button>
       </form>
+      
     </main>
   );
 }

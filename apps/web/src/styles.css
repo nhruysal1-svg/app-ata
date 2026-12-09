@@ -73,3 +73,6 @@ button {
 }
 .composer input { flex: 1; }
 .composer .emoji-button { min-width: 44px; min-height: 44px; padding: 8px; font-size: 1.25rem; }
+.composer .counter { align-self: center; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.composer .counter.over { color: #8c1d18; font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
